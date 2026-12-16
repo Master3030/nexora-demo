@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="Demostración de tienda online creada por NEXORA DIGITAL. Catálogo, carrito y pedidos por WhatsApp.">
+  <title>Comercio Demo | NEXORA DIGITAL</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="topbar">Demostración comercial creada por <strong>NEXORA DIGITAL</strong></div>
+
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="Ir al inicio">
+      <span class="brand-mark">N</span>
+      <span><strong>NEXORA</strong><small>DIGITAL</small></span>
+    </a>
+    <nav class="main-nav" aria-label="Navegación principal">
+      <a href="#inicio">Inicio</a>
+      <a href="#catalogo">Productos</a>
+      <a href="#nosotros">Nosotros</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+    <button class="cart-button" id="openCartButton" type="button" aria-label="Abrir carrito">
+      <span>Carrito</span><span class="cart-count" id="cartCount">0</span>
+    </button>
+  </header>
+
+  <main>
+    <section class="hero" id="inicio">
+      <div class="hero-content">
+        <span class="eyebrow">COMERCIO DEMO · TIENDA ONLINE</span>
+        <h1>Todo lo que buscás,<br><span>en un solo lugar.</span></h1>
+        <p>Explorá nuestros productos, armá tu pedido y elegí cómo comunicarte con nosotros. Una experiencia simple desde tu celular o computadora.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#catalogo">Ver productos <span aria-hidden="true">→</span></a>
+          <a class="button button-outline" href="#contacto">Hacer una consulta</a>
+        </div>
+        <div class="hero-points">
+          <span>✓ Atención personalizada</span>
+          <span>✓ Pedidos fáciles</span>
+          <span>✓ Compra segura y clara</span>
+        </div>
+      </div>
+      <div class="hero-card" aria-label="Resumen de la tienda">
+        <div class="hero-card-top"><span class="status-dot"></span> Catálogo disponible</div>
+        <div class="hero-illustration">
+          <div class="floating-circle circle-one"></div>
+          <div class="floating-circle circle-two"></div>
+          <div class="shopping-bag">🛍️</div>
+          <div class="mini-product mini-one">🎧</div>
+          <div class="mini-product mini-two">☕</div>
+          <div class="mini-product mini-three">🎒</div>
+        </div>
+        <div class="hero-card-bottom">
+          <div><strong>Comprá a tu manera</strong><small>Elegí, consultá y realizá tu pedido.</small></div>
+          <span class="arrow-bubble">↗</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="trust-strip" aria-label="Ventajas">
+      <div><strong>01</strong><span>Catálogo organizado</span></div>
+      <div><strong>02</strong><span>Pedidos simples</span></div>
+      <div><strong>03</strong><span>Atención directa</span></div>
+    </section>
+
+    <section class="section catalog-section" id="catalogo">
+      <div class="section-heading">
+        <div><span class="eyebrow">NUESTRO CATÁLOGO</span><h2>Encontrá lo que necesitás</h2><p>Explorá las categorías o buscá un producto.</p></div>
+        <label class="search-box"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Buscar productos..." aria-label="Buscar productos"></label>
+      </div>
+      <div class="category-list" id="categoryList" aria-label="Filtrar por categoría">
+        <button class="category-chip active" data-category="Todos" type="button">Todos</button>
+        <button class="category-chip" data-category="Tecnología" type="button">Tecnología</button>
+        <button class="category-chip" data-category="Hogar" type="button">Hogar</button>
+        <button class="category-chip" data-category="Accesorios" type="button">Accesorios</button>
+        <button class="category-chip" data-category="Bienestar" type="button">Bienestar</button>
+      </div>
+      <div class="product-grid" id="productGrid" aria-live="polite"></div>
+      <p class="demo-note">Los productos, imágenes y precios son ilustrativos. Se pueden reemplazar por los datos del comercio real.</p>
+    </section>
+
+    <section class="promo-section" id="nosotros">
+      <div class="promo-icon">✦</div>
+      <div><span class="eyebrow">UNA EXPERIENCIA SIMPLE</span><h2>Comprá de forma fácil y directa.</h2><p>Seleccioná tus productos, revisá tu pedido y envialo. Si tenés dudas, también podés completar el formulario de consulta.</p></div>
+      <a class="button button-light" href="#contacto">Contactar ahora</a>
+    </section>
+
+    <section class="section contact-section" id="contacto">
+      <div class="section-heading">
+        <div><span class="eyebrow">ESTAMOS PARA AYUDARTE</span><h2>¿Tenés alguna consulta?</h2><p>Escribinos por WhatsApp o completá el formulario.</p></div>
+      </div>
+      <div class="contact-grid">
+        <div class="contact-card">
+          <div class="contact-icon">◉</div>
+          <h3>Atención por WhatsApp</h3>
+          <p>Hablá directamente con nuestro equipo para consultar disponibilidad, precios o entregas.</p>
+          <a class="button button-primary full-button" id="contactWhatsapp" href="#" target="_blank" rel="noopener">Abrir WhatsApp</a>
+          <small>Reemplazá el número de demostración en script.js.</small>
+        </div>
+        <form class="contact-form" id="contactForm">
+          <h3>Enviá tu consulta</h3>
+          <label>Tu nombre<input name="name" type="text" placeholder="Ej. María" required maxlength="70"></label>
+          <label>Tu teléfono<input name="phone" type="tel" placeholder="Ej. 0981 123 456" required maxlength="30"></label>
+          <label>¿En qué podemos ayudarte?<textarea name="message" rows="4" placeholder="Escribí tu consulta..." required maxlength="1000"></textarea></label>
+          <button class="button button-primary full-button" type="submit">Enviar consulta</button>
+          <p class="form-feedback" id="formFeedback" role="status"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="brand footer-brand" href="#"><span class="brand-mark">N</span><span><strong>NEXORA</strong><small>DIGITAL</small></span></a>
+    <p>Comercio Demo · Una tienda de demostración.</p>
+    <small>Experiencia digital desarrollada por <strong>NEXORA DIGITAL</strong>.</small>
+  </footer>
+
+  <div class="overlay" id="cartOverlay" hidden></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-label="Tu carrito" aria-hidden="true">
+    <div class="cart-header"><div><span class="eyebrow">TU COMPRA</span><h2>Tu carrito</h2></div><button class="icon-button" id="closeCartButton" type="button" aria-label="Cerrar carrito">×</button></div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-footer"><div class="total-row"><span>Total estimado</span><strong id="cartTotal">Gs. 0</strong></div><p>El precio final y la disponibilidad se confirman al realizar el pedido.</p><button class="button button-primary full-button" id="checkoutButton" type="button">Pedir por WhatsApp</button></div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
