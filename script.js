@@ -5,7 +5,7 @@
 */
 const STORE = {
   name: "Comercio Demo",
-  whatsapp: "595981000000",
+  whatsapp: "595981465527",
   currency: "Gs."
 };
 
