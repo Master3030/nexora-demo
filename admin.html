@@ -1,1 +1,475 @@
 
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Administración | NEXORA DIGITAL</title>
+<style>
+:root {
+  --blue:#38A6E8;
+  --dark:#101827;
+  --bg:#F1F5F9;
+  --green:#22C55E;
+  --red:#EF4444;
+  --white:#fff;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--dark);
+  font-family:Arial,sans-serif;
+}
+header{
+  background:var(--dark);color:white;padding:18px 20px;
+  display:flex;justify-content:space-between;align-items:center;
+  gap:12px;flex-wrap:wrap;
+}
+header strong{font-size:19px}
+header span{color:var(--blue)}
+main{max-width:1100px;margin:25px auto;padding:0 15px}
+.card{
+  background:white;padding:22px;border-radius:14px;
+  margin-bottom:18px;box-shadow:0 3px 15px #1018270d;
+}
+h2{margin-top:0;font-size:21px}
+input,textarea,select{
+  width:100%;padding:12px;margin:6px 0 13px;
+  border:1px solid #cbd5e1;border-radius:8px;
+  font-size:15px;background:white;
+}
+textarea{min-height:75px;resize:vertical}
+label{font-size:13px;font-weight:bold}
+button{
+  border:0;border-radius:8px;padding:11px 15px;
+  cursor:pointer;font-weight:bold;font-size:14px;
+}
+.primary{background:var(--blue);color:white}
+.success{background:var(--green);color:white}
+.danger{background:var(--red);color:white}
+.secondary{background:#e2e8f0;color:var(--dark)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.hidden{display:none!important}
+.grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.product{
+  border:1px solid #e2e8f0;padding:14px;border-radius:10px;
+  display:flex;justify-content:space-between;gap:12px;
+  align-items:center;margin-top:10px;
+}
+.product img{
+  width:65px;height:65px;object-fit:cover;border-radius:8px;
+}
+.product-info{flex:1;min-width:0}
+.product-info p{margin:5px 0;color:#64748b;font-size:13px}
+.status{font-size:12px;color:#64748b}
+#message{padding:12px;border-radius:8px;margin-bottom:15px;display:none}
+#message.error{display:block;background:#fee2e2;color:#991b1b}
+#message.ok{display:block;background:#dcfce7;color:#166534}
+@media(max-width:600px){
+  .grid{grid-template-columns:1fr}
+  .product{align-items:flex-start}
+  .product img{width:52px;height:52px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <strong><span>NEXORA</span> DIGITAL</strong>
+  <button id="logoutBtn" class="secondary hidden">Cerrar sesión</button>
+</header>
+
+<main>
+  <div id="message"></div>
+
+  <section id="loginSection" class="card">
+    <h2>Panel de administración</h2>
+    <p>Ingresá con tu cuenta de NEXORA DIGITAL.</p>
+
+    <form id="loginForm">
+      <label>Correo electrónico</label>
+      <input id="email" type="email" required autocomplete="username"
+        placeholder="Tu correo">
+
+      <label>Contraseña</label>
+      <input id="password" type="password" required
+        autocomplete="current-password" placeholder="Tu contraseña">
+
+      <button class="primary" type="submit" id="loginBtn">
+        Iniciar sesión
+      </button>
+    </form>
+  </section>
+
+  <section id="adminSection" class="hidden">
+    <div class="card">
+      <h2>Panel principal</h2>
+      <p>Administración de productos de NEXORA DIGITAL.</p>
+      <p id="accountInfo" class="status"></p>
+    </div>
+
+    <div class="card">
+      <h2 id="formTitle">Agregar producto</h2>
+
+      <form id="productForm">
+        <input type="hidden" id="productId">
+
+        <label>Nombre del producto</label>
+        <input id="productName" required maxlength="120"
+          placeholder="Ej: Auriculares Bluetooth">
+
+        <label>Descripción</label>
+        <textarea id="productDescription"
+          placeholder="Descripción del producto"></textarea>
+
+        <div class="grid">
+          <div>
+            <label>Categoría</label>
+            <input id="productCategory" placeholder="Ej: Tecnología">
+          </div>
+          <div>
+            <label>Precio en guaraníes</label>
+            <input id="productPrice" type="number" min="0"
+              step="1" required placeholder="Ej: 150000">
+          </div>
+          <div>
+            <label>Stock disponible</label>
+            <input id="productStock" type="number" min="0"
+              step="1" value="0">
+          </div>
+          <div>
+            <label>Imagen (URL)</label>
+            <input id="productImage" type="url"
+              placeholder="https://...">
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="success" type="submit" id="saveBtn">
+            Guardar producto
+          </button>
+          <button class="secondary hidden" type="button" id="cancelBtn">
+            Cancelar edición
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Productos registrados</h2>
+      <p id="productCount" class="status"></p>
+      <div id="productList">Cargando productos...</div>
+    </div>
+  </section>
+</main>
+
+<script type="module">
+import { createClient } from
+  "https://esm.sh/@supabase/supabase-js@2";
+
+const SUPABASE_URL =
+  "https://sydbgyxpwqguisfpqhsf.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable_19SuCmaB4DAGmnqu_2M43g_1XJf15Bh";
+
+const STORE_ID =
+  "419c369f-9606-4678-9a08-44560e35e679";
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const $ = id => document.getElementById(id);
+
+function message(text, type="ok") {
+  const box = $("message");
+  box.textContent = text;
+  box.className = type;
+  box.style.display = "block";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function clearMessage() {
+  $("message").style.display = "none";
+}
+
+function money(value) {
+  return new Intl.NumberFormat("es-PY", {
+    style:"currency",
+    currency:"PYG",
+    maximumFractionDigits:0
+  }).format(value || 0);
+}
+
+async function verifyAccess() {
+  const {data:{user},error:sessionError} =
+    await supabase.auth.getUser();
+
+  if(sessionError || !user) {
+    showLogin();
+    return;
+  }
+
+  const {data:membership,error} = await supabase
+    .from("store_members")
+    .select("role")
+    .eq("store_id",STORE_ID)
+    .eq("user_id",user.id)
+    .maybeSingle();
+
+  if(error) {
+    showLogin();
+    message("No se pudo verificar el acceso: "+error.message,"error");
+    return;
+  }
+
+  if(!membership || !["owner","admin","editor"].includes(membership.role)) {
+    await supabase.auth.signOut();
+    showLogin();
+    message("Tu cuenta no tiene permiso para administrar esta tienda.","error");
+    return;
+  }
+
+  $("loginSection").classList.add("hidden");
+  $("adminSection").classList.remove("hidden");
+  $("logoutBtn").classList.remove("hidden");
+  $("accountInfo").textContent =
+    "Sesión: "+user.email+" | Rol: "+membership.role;
+
+  await loadProducts();
+}
+
+function showLogin() {
+  $("loginSection").classList.remove("hidden");
+  $("adminSection").classList.add("hidden");
+  $("logoutBtn").classList.add("hidden");
+}
+
+$("loginForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  clearMessage();
+
+  $("loginBtn").disabled = true;
+  $("loginBtn").textContent = "Ingresando...";
+
+  const {error} = await supabase.auth.signInWithPassword({
+    email:$("email").value.trim(),
+    password:$("password").value
+  });
+
+  $("loginBtn").disabled = false;
+  $("loginBtn").textContent = "Iniciar sesión";
+
+  if(error) {
+    message("Error al iniciar sesión: "+error.message,"error");
+    return;
+  }
+
+  await verifyAccess();
+});
+
+$("logoutBtn").addEventListener("click",async()=>{
+  await supabase.auth.signOut();
+  showLogin();
+  clearMessage();
+});
+
+async function loadProducts() {
+  $("productList").textContent = "Cargando productos...";
+
+  const {data,error} = await supabase
+    .from("products")
+    .select("*")
+    .eq("store_id",STORE_ID)
+    .order("created_at",{ascending:false});
+
+  if(error) {
+    $("productList").textContent = "No se pudieron cargar los productos.";
+    message("Error al cargar: "+error.message,"error");
+    return;
+  }
+
+  $("productCount").textContent =
+    (data.length)+" producto(s) registrados.";
+
+  if(!data.length) {
+    $("productList").textContent =
+      "Todavía no hay productos. Podés agregar el primero arriba.";
+    return;
+  }
+
+  $("productList").innerHTML = "";
+
+  data.forEach(product=>{
+    const item = document.createElement("div");
+    item.className = "product";
+
+    const img = document.createElement("img");
+    img.src = product.image_url || "";
+    img.alt = product.name;
+    img.onerror = () => { img.style.display="none"; };
+
+    const info = document.createElement("div");
+    info.className = "product-info";
+
+    const name = document.createElement("strong");
+    name.textContent = product.name;
+
+    const detail = document.createElement("p");
+    detail.textContent =
+      money(product.price)+" | Stock: "+product.stock+
+      " | "+(product.category || "Sin categoría");
+
+    const status = document.createElement("span");
+    status.className = "status";
+    status.textContent = product.is_active ? "Activo" : "Inactivo";
+
+    info.append(name,detail,status);
+
+    const actions = document.createElement("div");
+    actions.className = "actions";
+
+    const edit = document.createElement("button");
+    edit.className = "primary";
+    edit.textContent = "Editar";
+    edit.addEventListener("click",()=>editProduct(product));
+
+    const toggle = document.createElement("button");
+    toggle.className = "secondary";
+    toggle.textContent = product.is_active ? "Desactivar" : "Activar";
+    toggle.addEventListener("click",()=>toggleProduct(product));
+
+    const remove = document.createElement("button");
+    remove.className = "danger";
+    remove.textContent = "Eliminar";
+    remove.addEventListener("click",()=>deleteProduct(product));
+
+    actions.append(edit,toggle,remove);
+    item.append(img,info,actions);
+    $("productList").appendChild(item);
+  });
+}
+
+$("productForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  clearMessage();
+
+  const id = $("productId").value;
+
+  const price = Number($("productPrice").value);
+  const stock = Number($("productStock").value || 0);
+
+  if(!Number.isSafeInteger(price) || price < 0 ||
+     !Number.isSafeInteger(stock) || stock < 0) {
+    message("Revisá el precio y el stock. Deben ser números enteros no negativos.","error");
+    return;
+  }
+
+  const product = {
+    store_id:STORE_ID,
+    name:$("productName").value.trim(),
+    description:$("productDescription").value.trim(),
+    category:$("productCategory").value.trim(),
+    price,
+    stock,
+    image_url:$("productImage").value.trim() || null
+  };
+
+  if(!product.name) {
+    message("Ingresá el nombre del producto.","error");
+    return;
+  }
+
+  $("saveBtn").disabled = true;
+  $("saveBtn").textContent = "Guardando...";
+
+  let result;
+
+  if(id) {
+    result = await supabase.from("products")
+      .update(product)
+      .eq("id",id)
+      .eq("store_id",STORE_ID);
+  } else {
+    result = await supabase.from("products")
+      .insert(product);
+  }
+
+  $("saveBtn").disabled = false;
+  $("saveBtn").textContent = "Guardar producto";
+
+  if(result.error) {
+    message("No se pudo guardar: "+result.error.message,"error");
+    return;
+  }
+
+  resetForm();
+  message(id ? "Producto actualizado." : "Producto agregado.");
+  await loadProducts();
+});
+
+function editProduct(product) {
+  $("productId").value = product.id;
+  $("productName").value = product.name || "";
+  $("productDescription").value = product.description || "";
+  $("productCategory").value = product.category || "";
+  $("productPrice").value = product.price ?? 0;
+  $("productStock").value = product.stock ?? 0;
+  $("productImage").value = product.image_url || "";
+
+  $("formTitle").textContent = "Editar producto";
+  $("cancelBtn").classList.remove("hidden");
+  $("saveBtn").textContent = "Actualizar producto";
+
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function resetForm() {
+  $("productForm").reset();
+  $("productId").value = "";
+  $("formTitle").textContent = "Agregar producto";
+  $("cancelBtn").classList.add("hidden");
+  $("saveBtn").textContent = "Guardar producto";
+}
+
+$("cancelBtn").addEventListener("click",resetForm);
+
+async function toggleProduct(product) {
+  const {error} = await supabase.from("products")
+    .update({is_active:!product.is_active})
+    .eq("id",product.id)
+    .eq("store_id",STORE_ID);
+
+  if(error) {
+    message("No se pudo cambiar el estado: "+error.message,"error");
+    return;
+  }
+
+  message("Estado del producto actualizado.");
+  await loadProducts();
+}
+
+async function deleteProduct(product) {
+  if(!confirm("¿Eliminar el producto "+product.name+"?")) return;
+
+  const {error} = await supabase.from("products")
+    .delete()
+    .eq("id",product.id)
+    .eq("store_id",STORE_ID);
+
+  if(error) {
+    message("No se pudo eliminar: "+error.message,"error");
+    return;
+  }
+
+  message("Producto eliminado.");
+  await loadProducts();
+}
+
+await verifyAccess();
+</script>
+</body>
+</html>
+
